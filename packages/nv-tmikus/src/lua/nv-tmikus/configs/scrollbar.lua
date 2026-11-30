@@ -1,145 +1,25 @@
+-- nvim-scrollbar v2 configuration.
+-- Only options that differ from the v2 defaults are set here; see
+-- https://github.com/petertriho/nvim-scrollbar/blob/main/docs/configuration.md
 return {
-  show = true,
-  show_in_active_only = false,
   set_highlights = true,
-  folds = 1000,                  -- handle folds, set to number to disable folds if no. of lines in buffer exceeds this
-  max_lines = false,             -- disables if no. of lines in buffer exceeds this
-  hide_if_all_visible = false,   -- Hides everything if all lines are visible
-  throttle_ms = 100,
-  handle = {
-    text = " ",
-    blend = 30,                   -- Integer between 0 and 100. 0 for fully opaque and 100 to full transparent. Defaults to 30.
-    color = nil,                  -- Let theme decide the color
-    color_nr = nil,               -- cterm
-    highlight = "Visual",         -- Use Visual highlight group for theme-aware coloring
-    hide_if_all_visible = true,   -- Hides handle if all lines are visible
-  },
-  marks = {
-    Cursor = {
-      text = "•",
-      priority = 0,
-      gui = nil,
-      color = nil,
-      cterm = nil,
-      color_nr = nil,   -- cterm
-      highlight = "Normal",
-    },
-    Search = {
-      text = { "-", "=" },
-      priority = 1,
-      gui = nil,
-      color = nil,
-      cterm = nil,
-      color_nr = nil,   -- cterm
-      highlight = "Search",
-    },
-    Error = {
-      text = { "-", "=" },
-      priority = 2,
-      gui = nil,
-      color = nil,
-      cterm = nil,
-      color_nr = nil,   -- cterm
-      highlight = "DiagnosticVirtualTextError",
-    },
-    Warn = {
-      text = { "-", "=" },
-      priority = 3,
-      gui = nil,
-      color = nil,
-      cterm = nil,
-      color_nr = nil,   -- cterm
-      highlight = "DiagnosticVirtualTextWarn",
-    },
-    Info = {
-      text = { "-", "=" },
-      priority = 4,
-      gui = nil,
-      color = nil,
-      cterm = nil,
-      color_nr = nil,   -- cterm
-      highlight = "DiagnosticVirtualTextInfo",
-    },
-    Hint = {
-      text = { "-", "=" },
-      priority = 5,
-      gui = nil,
-      color = nil,
-      cterm = nil,
-      color_nr = nil,   -- cterm
-      highlight = "DiagnosticVirtualTextHint",
-    },
-    Misc = {
-      text = { "-", "=" },
-      priority = 6,
-      gui = nil,
-      color = nil,
-      cterm = nil,
-      color_nr = nil,   -- cterm
-      highlight = "Normal",
-    },
-    GitAdd = {
-      text = "┆",
-      priority = 7,
-      gui = nil,
-      color = nil,
-      cterm = nil,
-      color_nr = nil,   -- cterm
-      highlight = "GitSignsAdd",
-    },
-    GitChange = {
-      text = "┆",
-      priority = 7,
-      gui = nil,
-      color = nil,
-      cterm = nil,
-      color_nr = nil,   -- cterm
-      highlight = "GitSignsChange",
-    },
-    GitDelete = {
-      text = "▁",
-      priority = 7,
-      gui = nil,
-      color = nil,
-      cterm = nil,
-      color_nr = nil,   -- cterm
-      highlight = "GitSignsDelete",
-    },
-  },
-  excluded_buftypes = {
-    "terminal",
-  },
-  excluded_filetypes = {
-    "cmp_docs",
-    "cmp_menu",
-    "noice",
-    "prompt",
-    "TelescopePrompt",
-  },
-  autocmd = {
-    render = {
-      "BufWinEnter",
-      "TabEnter",
-      "TermEnter",
-      "WinEnter",
-      "CmdwinLeave",
-      "TextChanged",
-      "VimResized",
-      "WinScrolled",
-    },
-    clear = {
-      "BufWinLeave",
-      "TabLeave",
-      "TermLeave",
-      "WinLeave",
-    },
-  },
-  handlers = {
+  providers = {
     cursor = true,
     diagnostic = true,
-    gitsigns = false,   -- Requires gitsigns
-    handle = true,
-    search = false,     -- Requires hlslens
-    ale = false,        -- Requires ALE
+    gitsigns = false,
+    ale = false,
+  },
+  scrollbar = {
+    show = true,
+    visibility = "all",          -- show in every window, not only the active one
+    unit = "screenline",         -- account for closed folds and wrapped lines
+    max_lines = false,           -- no line-count limit
+    hide_if_all_visible = false, -- keep the scrollbar when the whole buffer fits
+    thumb = {
+      text = " ",
+      blend = 30,                -- 0 fully opaque, 100 fully transparent
+      highlight = "Visual",      -- use Visual highlight group for theme-aware coloring
+      hide_if_all_visible = true, -- hide the thumb if all lines are visible
+    },
   },
 }

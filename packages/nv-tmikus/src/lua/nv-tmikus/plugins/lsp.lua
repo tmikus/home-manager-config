@@ -10,7 +10,6 @@ return {
         end,
       },
       "williamboman/mason-lspconfig.nvim",
-      { "j-hui/fidget.nvim", opts = {} },
       {
         "folke/lazydev.nvim",
         ft = "lua",
@@ -20,12 +19,6 @@ return {
           },
         },
       },
-    },
-  },
-  {
-    "rshkarin/mason-nvim-lint",
-    dependencies = {
-      "mfussenegger/nvim-lint",
     },
   },
   {

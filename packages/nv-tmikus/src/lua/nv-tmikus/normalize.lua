@@ -1,4 +1,3 @@
-vim.o.compatible = false
 vim.o.relativenumber = true
 vim.o.number = true
 vim.o.termguicolors = true
@@ -29,10 +28,8 @@ vim.o.tabstop = 2
 vim.o.softtabstop = 2
 vim.o.shiftwidth = 2
 vim.o.ignorecase = true
-vim.o.encoding = "utf-8"
 vim.o.mouse = "a"
 vim.o.wildignore = "*/node_modules/*"
-vim.g.UltiSnipsEditSplit = "vertical"
 vim.o.backup = false
 vim.o.writebackup = false
 vim.o.updatetime = 300

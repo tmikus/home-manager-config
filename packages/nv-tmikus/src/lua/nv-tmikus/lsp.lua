@@ -1,9 +1,18 @@
 local telescope = require "telescope.builtin"
 
+local FORMATTING = "textDocument/formatting"
+
+-- Format with none-ls (prettier, goimports) when it can format this buffer,
+-- otherwise with whichever language servers can, so that two formatters don't
+-- run one after the other.
 local function format(bufnr)
+    local use_null_ls = #vim.lsp.get_clients({ bufnr = bufnr, name = "null-ls", method = FORMATTING }) > 0
     vim.lsp.buf.format {
         bufnr = bufnr,
         timeout_ms = 500,
+        filter = function(client)
+            return not use_null_ls or client.name == "null-ls"
+        end,
     }
 end
 
@@ -53,7 +62,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
         nmap("<leader>cd", vim.lsp.buf.hover, " Show documentation")
         nmap("<leader>cs", vim.lsp.buf.signature_help, "Signature Documentation")
-        nmap("<leader>ll", vim.lsp.codelens.run, "Run code lens action")
+        nmap("<leader>cc", vim.lsp.codelens.run, "Run code lens action")
 
         -- Lesser used LSP functionality
         nmap("<leader>gD", vim.lsp.buf.declaration, "[G]oto [D]eclaration")
@@ -74,8 +83,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
             group = format_on_save_group,
             buffer = bufnr,
             callback = function()
-                local client = vim.lsp.get_clients({ bufnr = bufnr })[1]
-                if client and client.server_capabilities.documentFormattingProvider then
+                if #vim.lsp.get_clients({ bufnr = bufnr, method = FORMATTING }) > 0 then
                     format(bufnr)
                 end
             end,
@@ -157,17 +165,24 @@ local all_servers = {
     ts_ls = {},
 }
 
+-- Servers whose binaries come from Nix (see the `cmd` overrides above), so
+-- Mason must not install them and mason-lspconfig won't enable them
+local nix_servers = { "lua_ls", "rust_analyzer" }
+
 -- Setup the LSP config for each server with capabilities
 for server_name, server_config in pairs(all_servers) do
     server_config.capabilities = capabilities
     vim.lsp.config(server_name, server_config)
 end
 
--- Tell the Mason LSP to install the servers above
+-- Tell the Mason LSP to install and enable the remaining servers
 mason_lspconfig.setup({
     automatic_enable = true,
-    ensure_installed = vim.tbl_keys(all_servers),
+    ensure_installed = vim.tbl_filter(function(server_name)
+        return not vim.tbl_contains(nix_servers, server_name)
+    end, vim.tbl_keys(all_servers)),
 })
+vim.lsp.enable(nix_servers)
 
 -- NoneLS config
 local null_ls = require("null-ls")
@@ -209,11 +224,8 @@ local all_formatters = {
         end,
     },
 }
-local formatting_sources = {
-    require("none-ls.diagnostics.eslint_d").with({
-        extra_args = { "--stdin", "--fix-to-stdout" },
-    })
-}
+-- ESLint diagnostics come from the eslint language server above
+local formatting_sources = {}
 for k, v in pairs(all_formatters) do
     table.insert(formatting_sources, null_ls.builtins.formatting[k].with(v))
 end
@@ -226,12 +238,8 @@ null_ls.setup({
 -- mason-null-ls config
 require("mason-null-ls").setup({
     ensure_installed = vim.tbl_keys(all_formatters),
-    -- eslint_d is installed by mason-nvim-lint; installing it here too races with it
     automatic_installation = false,
 })
 
 -- Start go lang support
 require("go").setup()
-
--- Mason NVIM Lint
-require("mason-nvim-lint").setup(require("nv-tmikus.configs.nvim-lint"))

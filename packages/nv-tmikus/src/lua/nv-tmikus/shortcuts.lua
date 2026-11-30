@@ -50,8 +50,16 @@ wk.add({
         { "<leader>o", "<c-o>", desc = "Jump: Go to older cursor position", icon = "", noremap = true },
         { "<leader>i", "<c-i>", desc = "Jump: Go to newer cursor position", icon = "", noremap = true },
         -- LSP Diagnostics
-        { "<leader>dp", vim.diagnostic.goto_prev, desc = "Go to previous diagnostic message" },
-        { "<leader>dn", vim.diagnostic.goto_next, desc = "Go to next diagnostic message" },
+        {
+            "<leader>dp",
+            function() vim.diagnostic.jump({ count = -1, float = true }) end,
+            desc = "Go to previous diagnostic message",
+        },
+        {
+            "<leader>dn",
+            function() vim.diagnostic.jump({ count = 1, float = true }) end,
+            desc = "Go to next diagnostic message",
+        },
         { "<leader>dm", vim.diagnostic.open_float, desc = "Open floating diagnostic message" },
         { "<leader>dl", vim.diagnostic.setloclist, desc = " Show diagnostics list" },
         -- Git Integration
@@ -77,15 +85,15 @@ wk.add({
         { "<leader>gp", gitsigns.preview_hunk, desc = "Preview hunk", icon = "" },
         { "<leader>gb", function() gitsigns.blame_line({ full = true }) end, desc = "Blame line", icon = "" },
         { "<leader>gB", gitsigns.toggle_current_line_blame, desc = "Toggle line blame", icon = "" },
-        { "<leader>gd", gitsigns.diffthis, desc = "Diff this", icon = "" },
-        { "<leader>gD", function() gitsigns.diffthis("~") end, desc = "Diff this (~)", icon = "" },
+        { "<leader>gv", gitsigns.diffthis, desc = "Diff this", icon = "" },
+        { "<leader>gV", function() gitsigns.diffthis("~") end, desc = "Diff this (~)", icon = "" },
         -- Neoclip
         { "<leader>p", ":Telescope neoclip<cr>", desc = "Show clipboard history", icon = "󱛢"  },
         -- Refactoring
         { "<leader>ri", ":Refactor inline_var<cr>", desc = "Inline variable" },
         { "<leader>rI", ":Refactor inline_func<cr>", desc = "Inline function" },
         { "<leader>rb", ":Refactor extract_block<cr>", desc = "Extract block" },
-        { "<leader>rbf", ":Refactor extract_block_to_file<cr>", desc = "Extract block to file" },
+        { "<leader>rB", ":Refactor extract_block_to_file<cr>", desc = "Extract block to file" },
     },
     {
         mode = "i",
@@ -108,9 +116,11 @@ wk.add({
 })
 
 local whickey_options = {
-    spelling = {
-        enabled = true,
-        suggestions = 20,
+    plugins = {
+        spelling = {
+            enabled = true,
+            suggestions = 20,
+        },
     },
 }
 

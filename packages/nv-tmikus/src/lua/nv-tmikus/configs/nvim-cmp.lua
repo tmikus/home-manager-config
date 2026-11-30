@@ -44,8 +44,9 @@ cmp.setup {
   sources = {
     {
       name = "nvim_lsp",
+      -- Hide plain-text completions from language servers
       entry_filter = function(entry)
-        return entry:get_kind()
+        return entry:get_kind() ~= cmp.lsp.CompletionItemKind.Text
       end,
     },
     { name = "luasnip" },

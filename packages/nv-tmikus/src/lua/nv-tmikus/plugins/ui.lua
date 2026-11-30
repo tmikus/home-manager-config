@@ -12,18 +12,23 @@ return {
   "nvim-tree/nvim-web-devicons",
   {
     "nvim-telescope/telescope.nvim",
-    branch = "0.1.x",
-    dependencies = { "nvim-lua/plenary.nvim" },
+    version = "*", -- latest release
+    dependencies = {
+      "nvim-lua/plenary.nvim",
+      {
+        "nvim-telescope/telescope-fzf-native.nvim",
+        build = "make",
+        cond = function()
+          return vim.fn.executable "make" == 1
+        end
+      },
+    },
     config = function()
-      require("telescope").setup(require "nv-tmikus.configs.telescope")
+      local telescope = require "telescope"
+      telescope.setup(require "nv-tmikus.configs.telescope")
+      -- Not available when `make` is missing
+      pcall(telescope.load_extension, "fzf")
     end,
-  },
-  {
-    "nvim-telescope/telescope-fzf-native.nvim",
-    build = "make",
-    cond = function()
-      return vim.fn.executable "make" == 1
-    end
   },
   {
     "nvim-lualine/lualine.nvim",
@@ -75,8 +80,15 @@ return {
         end
       end
 
+      -- A parser without highlight queries (e.g. one left over from the old
+      -- master branch) would turn off regex syntax and leave the buffer uncolored
+      local function has_highlights(lang)
+        local ok, query = pcall(vim.treesitter.query.get, lang, "highlights")
+        return ok and query ~= nil
+      end
+
       local function attach(buf, lang)
-        if not pcall(vim.treesitter.start, buf, lang) then
+        if not has_highlights(lang) or not pcall(vim.treesitter.start, buf, lang) then
           return
         end
         if not vim.tbl_contains(opts.indent_disable, vim.bo[buf].filetype) then
@@ -91,7 +103,7 @@ return {
           if not lang then
             return
           end
-          if vim.treesitter.language.add(lang) then
+          if vim.treesitter.language.add(lang) and has_highlights(lang) then
             attach(args.buf, lang)
           elseif available[lang] then
             ts.install(lang):await(vim.schedule_wrap(function()
@@ -146,8 +158,9 @@ return {
   "stevearc/dressing.nvim",
   "moll/vim-bbye",
   {
-    "norcalli/nvim-colorizer.lua",
+    "catgoose/nvim-colorizer.lua",
     event = "BufReadPre",
+    opts = {},
   },
   {
     "folke/noice.nvim",
